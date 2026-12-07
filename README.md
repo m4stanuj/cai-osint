@@ -8,6 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![CI](https://github.com/m4stanuj/cai-osint/actions/workflows/ci.yml/badge.svg)](https://github.com/m4stanuj/cai-osint/actions)
 
+<div align="center">
+  <img src="assets/cai-recon-demo.gif" alt="cai-osint Scope-Gated Recon & Security Pipeline" width="95%" />
+</div>
+
 ---
 
 ## 💥 The Problem
