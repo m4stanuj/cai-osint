@@ -33,7 +33,13 @@ def generate_markdown_report(data: Dict[str, Any], output_path: str = None) -> s
         md += "✅ **No major perimeter vulnerabilities detected.** Target adheres to baseline security practices.\n\n"
     else:
         for f in findings:
-            badge = "🔴 CRITICAL" if f['severity'] == 'CRITICAL' else "🟠 HIGH" if f['severity'] == 'HIGH' else "🟡 MEDIUM"
+            severity = f.get("severity", "MEDIUM")
+            badge = {
+                "CRITICAL": "🔴 CRITICAL",
+                "HIGH": "🟠 HIGH",
+                "MEDIUM": "🟡 MEDIUM",
+                "LOW": "🟢 LOW",
+            }.get(severity, "🟡 MEDIUM")
             md += f"""### {badge} - {f['title']}
 * **Description:** {f['desc']}
 * **Remediation Action:** `{f['remediation']}`
@@ -53,7 +59,7 @@ def generate_markdown_report(data: Dict[str, Any], output_path: str = None) -> s
         for s in services:
             md += f"| `{s['port']}` | `{s['state']}` | `{s['service']}` | `{s['banner']}` |\n"
 
-    md += f"""
+    md += """
 ---
 
 ## 🔒 Actionable Remediation Checklist
@@ -65,7 +71,9 @@ def generate_markdown_report(data: Dict[str, Any], output_path: str = None) -> s
 """
 
     if output_path:
-        os.makedirs(os.path.dirname(output_path), exist_ok=True)
+        out_dir = os.path.dirname(output_path)
+        if out_dir:
+            os.makedirs(out_dir, exist_ok=True)
         with open(output_path, "w", encoding="utf-8") as f:
             f.write(md)
 

@@ -67,8 +67,15 @@ Existing security MCP tools are mostly raw command wrappers that trigger agent h
 | Tool | Description | Input |
 |:---|:---|:---|
 | `osint_passive_recon` | DNS + SSL reconnaissance on target | `target: str` |
-| `audit_ports_services` | Scan exposed ports with banner grabbing | `target: str, ports: list[int]` |
-| `run_full_autonomous_audit` | End-to-end audit with executive report | `target: str` |
+| `audit_ports_services` | Scan exposed ports with banner grabbing | `target: str, ports: list[int] \| None = None, authorized: bool = False` |
+| `run_full_autonomous_audit` | End-to-end audit with executive report | `target: str, authorized: bool = False` |
+
+### Scope Guard & Target Authorization
+
+Active probing tools (`audit_ports_services`, `run_full_autonomous_audit`) enforce explicit scope verification via `is_target_authorized`:
+- **Loopback targets** (`localhost`, `127.0.0.1`, `::1`) are always allowed for local testing.
+- **Allowlist via environment variable:** Set `CAI_AUTHORIZED_TARGETS` to a comma-separated list of authorized domains or subdomains (e.g. `CAI_AUTHORIZED_TARGETS="example.com,staging.corp"`).
+- **Explicit attestation:** Pass `authorized=True` to the MCP tool call when you hold written permission to scan the target. Unlisted external targets return `SCOPE_DENIED`.
 
 ---
 

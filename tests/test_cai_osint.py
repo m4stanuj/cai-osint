@@ -30,3 +30,49 @@ def test_scope_guard_allows_loopback_and_allowlist(monkeypatch):
     ok_sub, reason_sub = is_target_authorized("api.internal.corp")
     assert ok_sub is True
     assert reason_sub == "env-allowlist"
+
+
+def test_probe_services_unknown_port_fallback(monkeypatch):
+    from unittest.mock import MagicMock
+
+    from app.recon import OSINTReconEngine
+
+    fake_sock = MagicMock()
+    fake_sock.connect_ex.return_value = 0
+    fake_sock.recv.return_value = b""
+
+    monkeypatch.setattr("app.recon.socket.socket", lambda *a, **kw: fake_sock)
+    monkeypatch.setattr(
+        "app.recon.socket.getservbyport",
+        lambda _port: (_ for _ in ()).throw(OSError("port/proto not found")),
+    )
+
+    engine = OSINTReconEngine(timeout=0.5)
+    services = engine.probe_services("127.0.0.1", ports=[999])
+    assert len(services) == 1
+    assert services[0]["port"] == 999
+    assert services[0]["service"] == "unknown"
+
+
+def test_report_low_badge_and_flat_output_path(tmp_path, monkeypatch):
+    from app.report import generate_markdown_report
+
+    monkeypatch.chdir(tmp_path)
+    data = {
+        "target": "127.0.0.1",
+        "security_score": 9.3,
+        "posture": "SECURE",
+        "scan_timestamp": "2026-01-01T00:00:00Z",
+        "findings": [
+            {
+                "severity": "LOW",
+                "title": "Weak HTTP Security Header Coverage",
+                "desc": "Only 2/7 headers present.",
+                "remediation": "Add recommended headers.",
+            }
+        ],
+        "open_services": [],
+    }
+    md = generate_markdown_report(data, output_path="flat_report.md")
+    assert "🟢 LOW" in md
+    assert (tmp_path / "flat_report.md").exists()

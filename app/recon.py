@@ -1,6 +1,5 @@
 import socket
 import ssl
-import time
 import http.client
 from datetime import datetime, timezone
 from typing import Dict, Any, List
@@ -77,7 +76,13 @@ class OSINTReconEngine:
                         banner = s.recv(256).decode("utf-8", errors="ignore").strip().split("\n")[0]
                     except Exception:
                         pass
-                    service_name = socket.getservbyport(port) if port <= 1024 else f"custom-{port}"
+                    if port <= 1024:
+                        try:
+                            service_name = socket.getservbyport(port)
+                        except OSError:
+                            service_name = "unknown"
+                    else:
+                        service_name = f"custom-{port}"
                     return {
                         "port": port,
                         "state": "open",
@@ -160,7 +165,7 @@ class OSINTReconEngine:
             findings.append({
                 "severity": "CRITICAL",
                 "title": "Expired SSL/TLS Certificate",
-                "desc": f"The certificate has expired, exposing users to MITM risks.",
+                "desc": "The certificate has expired, exposing users to MITM risks.",
                 "remediation": "Renew and rebind the TLS certificate immediately."
             })
             score -= 4.0
